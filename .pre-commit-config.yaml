@@ -1,0 +1,14 @@
+repos:
+  - repo: local
+    hooks:
+      - id: lisp-check
+        name: Check Lisp syntax
+        entry: ros -e '(handler-bind ((error (lambda (e) (format t "~a~%" e) (uiop:quit 1)))) (ql:quickload :tg))'
+        language: system
+        files: '\.lisp$'
+      
+      - id: run-tests
+        name: Run tests
+        entry: ros -e '(asdf:test-system :tg)'
+        language: system
+        pass_filenames: false

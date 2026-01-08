@@ -132,7 +132,16 @@
    #:reply
    ;; Updates
    #:get-updates
-   #:poll-updates))
+   #:poll-updates
+   ;; Phase 3: Bot Framework
+   #:defcommand #:run-bot
+   #:defstate
+   #:define-bot-actor #:run-actor-bot
+   #:define-state-machine #:sm-process-message #:sm-manager
+   ;; Phase 4: Production
+   #:production-context #:make-production-context
+   #:health-check #:shutdown-context #:run-production-bot
+   #:make-local-context #:log-out-bot #:close-bot))
 
 (defpackage #:telegram
   (:use #:cl)
@@ -158,6 +167,8 @@
    ;; Context
    #:tg-context
    #:make-context
+   #:production-context
+   #:make-production-context
    ;; Types
    #:user #:chat #:message #:update
    #:user-id #:user-username #:user-first-name
@@ -170,8 +181,21 @@
    #:reply
    #:get-updates
    #:poll-updates
+   #:api-request-with-features
+   #:poll-updates-production
+   ;; Bot Framework
+   #:defcommand
+   #:run-bot
+   #:defstate
+   #:define-bot-actor
+   #:run-actor-bot
+   #:define-state-machine
+   ;; Production Features
+   #:health-check
+   #:shutdown-context
+   #:run-production-bot
+   #:make-local-context
    ;; Conditions
    #:tg-error
    #:tg-api-error
    #:tg-too-many-requests))
-

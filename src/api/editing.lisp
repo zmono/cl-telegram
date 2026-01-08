@@ -124,3 +124,27 @@ Returns MESSAGE-ID of the new message."
     (when reply-to-message-id (push (cons "reply_to_message_id" reply-to-message-id) params))
     (let ((result (api-request context "copyMessage" :params (nreverse params))))
       (tg.types:getj result "message_id"))))
+
+;;; ============================================================
+;;; editMessageMedia
+;;; ============================================================
+
+(defun edit-message-media (context media &key chat-id message-id inline-message-id
+                                              reply-markup)
+  "Edit media content of a message.
+
+MEDIA: An InputMedia object (from make-input-media-*).
+
+Must provide either (CHAT-ID + MESSAGE-ID) or INLINE-MESSAGE-ID."
+  (let ((params `(("media" . ,media))))
+    (when chat-id (push (cons "chat_id" chat-id) params))
+    (when message-id (push (cons "message_id" message-id) params))
+    (when inline-message-id (push (cons "inline_message_id" inline-message-id) params))
+    (when reply-markup
+      (push (cons "reply_markup"
+                  (tg.protocols:json-encode (context-json context) reply-markup))
+            params))
+    (let ((result (api-request context "editMessageMedia" :params (nreverse params))))
+      (if (eq result t)
+          t
+          (tg.types:from-json 'tg.types:message result context)))))

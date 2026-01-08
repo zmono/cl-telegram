@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        lisp: [sbcl]
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Install Roswell
+        run: |
+          curl -L https://raw.githubusercontent.com/roswell/roswell/master/scripts/install-for-ci.sh | sh
+          ros install ${{ matrix.lisp }}
+      
+      - name: Install dependencies
+        run: |
+          ros -e '(push #p"./" asdf:*central-registry*)' \
+              -e '(push #p"./libs/cl-retry/" asdf:*central-registry*)' \
+              -e '(push #p"./libs/cl-rate-limit/" asdf:*central-registry*)' \
+              -e '(push #p"./libs/cl-observability/" asdf:*central-registry*)' \
+              -e '(push #p"./libs/cl-graceful/" asdf:*central-registry*)' \
+              -e '(push #p"./libs/cl-connection-pool/" asdf:*central-registry*)' \
+              -e '(ql:quickload :tg)'
+      
+      - name: Run tests
+        run: |
+          ros -e '(push #p"./" asdf:*central-registry*)' \
+              -e '(asdf:test-system :tg)'
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Check syntax
+        run: |
+          curl -L https://raw.githubusercontent.com/roswell/roswell/master/scripts/install-for-ci.sh | sh
+          ros -e '(handler-bind ((warning #'\''muffle-warning) (error (lambda (e) (format t "~a~%" e) (uiop:quit 1)))) (ql:quickload :tg))'

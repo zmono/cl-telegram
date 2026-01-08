@@ -207,3 +207,21 @@ Uses production context's rate limiter, retry policy, metrics, and logging."
                                                                   "tg.updates.duration_ms"
                                                                   duration-ms)))))
                   :timeout timeout)))
+
+;;; ============================================================
+;;; Local Bot API Server Support (Phase 4.7)
+;;; ============================================================
+
+(defun make-local-context (token &key (url "http://localhost:8081"))
+  "Create a context for usage with a local Bot API server."
+  (make-production-context :token token :api-url url))
+
+(defun log-out-bot (context)
+  "Log out from the cloud Bot API server before switching to local.
+Must be called before using the same token on a local server."
+  (api-request context "logOut"))
+
+(defun close-bot (context)
+  "Close the bot instance on the Bot API server.
+Required for local servers to release the token lock."
+  (api-request context "close"))

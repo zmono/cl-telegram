@@ -238,3 +238,97 @@ EMOJI: One of \"🎲\", \"🎯\", \"🏀\", \"⚽\", \"🎳\", \"🎰\""
     (when reply-to-message-id (push (cons "reply_to_message_id" reply-to-message-id) params))
     (let ((result (api-request context "sendDice" :params (nreverse params))))
       (tg.types:from-json 'tg.types:message result context))))
+
+;;; ============================================================
+;;; sendAnimation
+;;; ============================================================
+
+(defun send-animation (context chat-id animation &key caption parse-mode
+                                                       duration width height
+                                                       disable-notification
+                                                       reply-to-message-id)
+  "Send an animation (GIF or H.264/MPEG-4 AVC video without sound)."
+  (let ((params `(("chat_id" . ,chat-id)
+                  ("animation" . ,(if (pathnamep animation) (namestring animation) animation)))))
+    (when caption (push (cons "caption" caption) params))
+    (when parse-mode (push (cons "parse_mode" (string parse-mode)) params))
+    (when duration (push (cons "duration" duration) params))
+    (when width (push (cons "width" width) params))
+    (when height (push (cons "height" height) params))
+    (when disable-notification (push (cons "disable_notification" t) params))
+    (when reply-to-message-id (push (cons "reply_to_message_id" reply-to-message-id) params))
+    (let ((result (api-request context "sendAnimation" :params (nreverse params))))
+      (tg.types:from-json 'tg.types:message result context))))
+
+;;; ============================================================
+;;; sendVideoNote
+;;; ============================================================
+
+(defun send-video-note (context chat-id video-note &key duration length
+                                                        disable-notification
+                                                        reply-to-message-id)
+  "Send a video note (rounded square video up to 1 minute).
+
+LENGTH: Video width and height (diameter of the circular video)."
+  (let ((params `(("chat_id" . ,chat-id)
+                  ("video_note" . ,(if (pathnamep video-note) (namestring video-note) video-note)))))
+    (when duration (push (cons "duration" duration) params))
+    (when length (push (cons "length" length) params))
+    (when disable-notification (push (cons "disable_notification" t) params))
+    (when reply-to-message-id (push (cons "reply_to_message_id" reply-to-message-id) params))
+    (let ((result (api-request context "sendVideoNote" :params (nreverse params))))
+      (tg.types:from-json 'tg.types:message result context))))
+
+;;; ============================================================
+;;; sendSticker
+;;; ============================================================
+
+(defun send-sticker (context chat-id sticker &key emoji disable-notification
+                                                   reply-to-message-id reply-markup)
+  "Send a sticker.
+
+STICKER: File ID, URL, or pathname of .webp/.tgs/.webm sticker."
+  (let ((params `(("chat_id" . ,chat-id)
+                  ("sticker" . ,(if (pathnamep sticker) (namestring sticker) sticker)))))
+    (when emoji (push (cons "emoji" emoji) params))
+    (when disable-notification (push (cons "disable_notification" t) params))
+    (when reply-to-message-id (push (cons "reply_to_message_id" reply-to-message-id) params))
+    (when reply-markup
+      (push (cons "reply_markup"
+                  (tg.protocols:json-encode (context-json context) reply-markup))
+            params))
+    (let ((result (api-request context "sendSticker" :params (nreverse params))))
+      (tg.types:from-json 'tg.types:message result context))))
+
+;;; ============================================================
+;;; sendMediaGroup
+;;; ============================================================
+
+(defun make-input-media-photo (media &key caption parse-mode)
+  "Create an InputMediaPhoto for media groups."
+  (let ((item `(("type" . "photo") ("media" . ,media))))
+    (when caption (push (cons "caption" caption) item))
+    (when parse-mode (push (cons "parse_mode" (string parse-mode)) item))
+    (nreverse item)))
+
+(defun make-input-media-video (media &key caption parse-mode duration width height)
+  "Create an InputMediaVideo for media groups."
+  (let ((item `(("type" . "video") ("media" . ,media))))
+    (when caption (push (cons "caption" caption) item))
+    (when parse-mode (push (cons "parse_mode" (string parse-mode)) item))
+    (when duration (push (cons "duration" duration) item))
+    (when width (push (cons "width" width) item))
+    (when height (push (cons "height" height) item))
+    (nreverse item)))
+
+(defun send-media-group (context chat-id media &key disable-notification reply-to-message-id)
+  "Send a group of photos or videos as an album.
+
+MEDIA: List of InputMediaPhoto/InputMediaVideo (2-10 items).
+
+Returns a list of sent MESSAGE objects."
+  (let ((params `(("chat_id" . ,chat-id) ("media" . ,media))))
+    (when disable-notification (push (cons "disable_notification" t) params))
+    (when reply-to-message-id (push (cons "reply_to_message_id" reply-to-message-id) params))
+    (let ((result (api-request context "sendMediaGroup" :params (nreverse params))))
+      (mapcar (lambda (msg) (tg.types:from-json 'tg.types:message msg context)) result))))

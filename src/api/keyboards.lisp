@@ -106,3 +106,34 @@ CACHE-TIME: How long to cache result (default 0)"
     (when url (push (cons "url" url) params))
     (when cache-time (push (cons "cache_time" cache-time) params))
     (api-request context "answerCallbackQuery" :params (nreverse params))))
+
+;;; ============================================================
+;;; Callback Data Utilities
+;;; ============================================================
+
+(defun parse-callback-data (data &key (separator ":"))
+  "Parse callback data into a list of components.
+
+By convention, callback data is often formatted as 'action:arg1:arg2'.
+This function splits the data by SEPARATOR.
+
+Example:
+  (parse-callback-data \"vote:yes:123\")
+  ;; => (\"vote\" \"yes\" \"123\")"
+  (let ((parts nil)
+        (start 0)
+        (sep-len (length separator)))
+    (loop for pos = (search separator data :start2 start)
+          while pos
+          do (push (subseq data start pos) parts)
+             (setf start (+ pos sep-len))
+          finally (push (subseq data start) parts))
+    (nreverse parts)))
+
+(defun make-callback-data (&rest parts)
+  "Create callback data string from parts using ':' separator.
+
+Example:
+  (make-callback-data \"vote\" \"yes\" 123)
+  ;; => \"vote:yes:123\""
+  (format nil "~{~a~^:~}" parts))
