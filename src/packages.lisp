@@ -1,0 +1,177 @@
+;;;; packages.lisp - Package definitions for TG library
+
+(defpackage #:tg.protocols
+  (:use #:cl)
+  (:documentation "Protocol definitions for pluggable backends")
+  (:export
+   ;; HTTP Protocol
+   #:http-request
+   #:http-request-async
+   #:http-download
+   #:http-upload
+   ;; JSON Protocol
+   #:json-encode
+   #:json-decode
+   ;; Threading Protocol
+   #:make-thread
+   #:make-lock
+   #:with-lock-held
+   #:make-condition-variable
+   #:condition-wait
+   #:condition-notify))
+
+(defpackage #:tg.backends
+  (:use #:cl #:tg.protocols)
+  (:documentation "Default backend implementations")
+  (:export
+   ;; Backend classes
+   #:dexador-backend
+   #:jonathan-backend
+   #:bt-backend
+   ;; Constructors
+   #:make-http-backend
+   #:make-json-backend
+   #:make-thread-backend))
+
+(defpackage #:tg.conditions
+  (:use #:cl)
+  (:documentation "Condition types for Telegram API errors")
+  (:export
+   ;; Base condition
+   #:tg-error
+   #:tg-error-message
+   ;; API errors
+   #:tg-api-error
+   #:tg-api-error-code
+   #:tg-api-error-description
+   ;; Specific errors
+   #:tg-bad-request
+   #:tg-unauthorized
+   #:tg-forbidden
+   #:tg-not-found
+   #:tg-too-many-requests
+   #:tg-too-many-requests-retry-after
+   #:tg-server-error
+   ;; Network errors
+   #:tg-network-error
+   #:tg-timeout
+   ;; Constructor
+   #:make-api-error
+   ;; Restarts
+   #:retry
+   #:use-value
+   #:skip))
+
+(defpackage #:tg.types
+  (:use #:cl #:tg.protocols)
+  (:documentation "CLOS type definitions for Telegram objects")
+  (:export
+   ;; Utilities
+   #:getj
+   #:getjk
+   ;; Generics
+   #:from-json
+   #:to-json
+   ;; User
+   #:user
+   #:user-id
+   #:user-bot-p
+   #:user-first-name
+   #:user-last-name
+   #:user-username
+   #:user-language-code
+   #:make-user
+   #:user-p
+   ;; Chat
+   #:chat
+   #:chat-id
+   #:chat-type
+   #:chat-title
+   #:chat-username
+   #:make-chat
+   #:chat-p
+   #:chat-private-p
+   #:chat-group-p
+   #:chat-supergroup-p
+   #:chat-channel-p
+   ;; Message
+   #:message
+   #:message-id
+   #:message-from
+   #:message-chat
+   #:message-date
+   #:message-text
+   #:message-reply-to-message
+   #:make-message
+   #:message-p
+   ;; Update
+   #:update
+   #:update-id
+   #:update-message
+   #:update-edited-message
+   #:update-callback-query
+   #:make-update
+   #:update-p))
+
+(defpackage #:tg.api
+  (:use #:cl #:tg.protocols #:tg.types #:tg.conditions)
+  (:documentation "Telegram Bot API methods")
+  (:export
+   ;; Context
+   #:tg-context
+   #:make-context
+   #:context-token
+   #:context-api-url
+   #:context-http
+   #:context-json
+   ;; Core API function
+   #:api-request
+   ;; Basic methods
+   #:get-me
+   #:send-message
+   #:reply
+   ;; Updates
+   #:get-updates
+   #:poll-updates))
+
+(defpackage #:telegram
+  (:use #:cl)
+  (:nicknames #:tg-bot)
+  (:documentation "Main Telegram Bot API package - re-exports all public API")
+  (:import-from #:tg.protocols
+                #:http-request #:json-encode #:json-decode)
+  (:import-from #:tg.backends
+                #:dexador-backend #:jonathan-backend #:bt-backend)
+  (:import-from #:tg.conditions
+                #:tg-error #:tg-api-error #:tg-too-many-requests)
+  (:import-from #:tg.types
+                #:user #:chat #:message #:update
+                #:user-id #:user-username #:user-first-name
+                #:chat-id #:chat-type #:chat-title
+                #:message-id #:message-text #:message-from #:message-chat
+                #:update-id #:update-message)
+  (:import-from #:tg.api
+                #:tg-context #:make-context
+                #:api-request #:get-me #:send-message #:reply
+                #:get-updates #:poll-updates)
+  (:export
+   ;; Context
+   #:tg-context
+   #:make-context
+   ;; Types
+   #:user #:chat #:message #:update
+   #:user-id #:user-username #:user-first-name
+   #:chat-id #:chat-type #:chat-title
+   #:message-id #:message-text #:message-from #:message-chat
+   #:update-id #:update-message
+   ;; API methods
+   #:get-me
+   #:send-message
+   #:reply
+   #:get-updates
+   #:poll-updates
+   ;; Conditions
+   #:tg-error
+   #:tg-api-error
+   #:tg-too-many-requests))
+
