@@ -33,6 +33,7 @@
             :components ((:file "base")
                          (:file "user")
                          (:file "chat")
+                         (:file "media")
                          (:file "message")
                          (:file "update")))
    (:module "api"

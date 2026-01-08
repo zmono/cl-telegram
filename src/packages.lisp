@@ -102,6 +102,12 @@
    #:message-date
    #:message-text
    #:message-reply-to-message
+   #:message-document
+   #:message-photo
+   ;; Media
+   #:file #:file-id #:file-unique-id #:file-size #:file-path
+   #:photo-size #:photo-width #:photo-height
+   #:document #:document-thumb #:document-file-name #:document-mime-type
    #:make-message
    #:message-p
    ;; Update
@@ -133,8 +139,13 @@
    ;; Updates
    #:get-updates
    #:poll-updates
+   ;; Files
+   #:get-file #:download-file
+   ;; Chat
+   #:send-chat-action
    ;; Phase 3: Bot Framework
-   #:defcommand #:run-bot
+   #:defcommand #:run-bot #:make-router #:route-message #:register-command
+   #:command-router #:router-default #:router-unknown
    #:defstate
    #:define-bot-actor #:run-actor-bot
    #:define-state-machine #:sm-process-message #:sm-manager
