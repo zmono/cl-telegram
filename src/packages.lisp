@@ -141,7 +141,37 @@
    ;; Phase 4: Production
    #:production-context #:make-production-context
    #:health-check #:shutdown-context #:run-production-bot
-   #:make-local-context #:log-out-bot #:close-bot))
+   #:make-local-context #:log-out-bot #:close-bot
+   ;; Stickers
+   #:get-sticker-set #:get-custom-emoji-stickers
+   #:upload-sticker-file #:make-input-sticker
+   #:create-new-sticker-set #:add-sticker-to-set
+   #:set-sticker-position-in-set #:delete-sticker-from-set
+   #:set-sticker-emoji-list #:set-sticker-keywords #:set-sticker-mask-position
+   #:set-sticker-set-title #:set-sticker-set-thumbnail
+   #:set-custom-emoji-sticker-set-thumbnail #:delete-sticker-set
+   ;; Forum Topics
+   #:get-forum-topic-icon-stickers
+   #:create-forum-topic #:edit-forum-topic #:close-forum-topic
+   #:reopen-forum-topic #:delete-forum-topic #:unpin-all-forum-topic-messages
+   #:edit-general-forum-topic #:close-general-forum-topic #:reopen-general-forum-topic
+   #:hide-general-forum-topic #:unhide-general-forum-topic
+   #:unpin-all-general-forum-topic-messages
+   ;; Chat Admin
+   #:set-chat-photo #:delete-chat-photo
+   #:make-chat-permissions #:set-chat-permissions
+   #:set-chat-administrator-custom-title
+   #:export-chat-invite-link #:create-chat-invite-link
+   #:edit-chat-invite-link #:revoke-chat-invite-link
+   #:approve-chat-join-request #:decline-chat-join-request
+   #:set-chat-sticker-set #:delete-chat-sticker-set
+   #:set-chat-menu-button #:get-chat-menu-button
+   #:set-my-default-administrator-rights #:get-my-default-administrator-rights
+   #:get-chat-administrators
+   ;; Reactions
+   #:make-reaction-type-emoji #:make-reaction-type-custom-emoji
+   #:set-message-reaction #:react-with-emoji #:remove-reaction
+   #:react-thumbs-up #:react-heart #:react-fire #:react-celebration))
 
 (defpackage #:telegram
   (:use #:cl)

@@ -52,6 +52,11 @@
                          (:file "webhooks")
                          (:file "actors")
                          (:file "state-machine")
+                         ;; Extended API
+                         (:file "stickers")
+                         (:file "forum")
+                         (:file "chat-admin")
+                         (:file "reactions")
                          ;; Phase 4: Production
                          (:file "production")
                          (:file "health")
