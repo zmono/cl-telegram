@@ -7,7 +7,12 @@
   :license "MIT"
   :depends-on (#:bordeaux-threads
                #:dexador
-               #:jonathan)
+               #:jonathan
+               ;; Foundation libraries (Phase 0)
+               #:cl-retry
+               #:cl-rate-limit
+               #:cl-observability
+               #:cl-graceful)
   :serial t
   :pathname "src"
   :components
@@ -46,4 +51,8 @@
                          (:file "middleware")
                          (:file "webhooks")
                          (:file "actors")
-                         (:file "state-machine")))))
+                         (:file "state-machine")
+                         ;; Phase 4: Production
+                         (:file "production")
+                         (:file "health")
+                         (:file "shutdown")))))

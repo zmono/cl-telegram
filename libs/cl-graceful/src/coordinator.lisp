@@ -7,13 +7,13 @@
 ;;; ============================================================
 
 (defconstant +running+ :running
-  "Coordinator is running normally.")
+             "Coordinator is running normally.")
 
 (defconstant +shutting-down+ :shutting-down
-  "Shutdown has been initiated.")
+             "Shutdown has been initiated.")
 
 (defconstant +stopped+ :stopped
-  "All components have been shut down.")
+             "All components have been shut down.")
 
 ;;; ============================================================
 ;;; Component Protocol
@@ -50,46 +50,46 @@ Implementations should:
 ;;; ============================================================
 
 (defclass shutdown-coordinator ()
-  ((components
-    :initform nil
-    :accessor %coordinator-components
-    :documentation "List of component-entry structs")
-   (state
-    :initform +running+
-    :accessor %coordinator-state
-    :documentation "Current state: :running, :shutting-down, :stopped")
-   (default-timeout
-    :initarg :timeout
-    :initform 30
-    :reader coordinator-timeout
-    :documentation "Default shutdown timeout per component")
-   (shutdown-reason
-    :initform nil
-    :accessor %coordinator-reason
-    :documentation "Reason for shutdown (string or condition)")
-   (lock
-    :initform (bt:make-lock "shutdown-coordinator")
-    :reader %coordinator-lock)
-   (condition-var
-    :initform (bt:make-condition-variable :name "shutdown-cv")
-    :reader %coordinator-cv)
-   (on-shutdown
-    :initarg :on-shutdown
-    :initform nil
-    :accessor coordinator-on-shutdown
-    :documentation "Callback (reason) called when shutdown starts")
-   (on-complete
-    :initarg :on-complete
-    :initform nil
-    :accessor coordinator-on-complete
-    :documentation "Callback () called when shutdown completes"))
+    ((components
+      :initform nil
+      :accessor %coordinator-components
+      :documentation "List of component-entry structs")
+     (state
+      :initform +running+
+      :accessor %coordinator-state
+      :documentation "Current state: :running, :shutting-down, :stopped")
+     (default-timeout
+      :initarg :timeout
+      :initform 30
+      :reader coordinator-timeout
+      :documentation "Default shutdown timeout per component")
+     (shutdown-reason
+      :initform nil
+      :accessor %coordinator-reason
+      :documentation "Reason for shutdown (string or condition)")
+     (lock
+      :initform (bt:make-lock "shutdown-coordinator")
+      :reader %coordinator-lock)
+     (condition-var
+      :initform (bt:make-condition-variable :name "shutdown-cv")
+      :reader %coordinator-cv)
+     (on-shutdown
+      :initarg :on-shutdown
+      :initform nil
+      :accessor coordinator-on-shutdown
+      :documentation "Callback (reason) called when shutdown starts")
+     (on-complete
+      :initarg :on-complete
+      :initform nil
+      :accessor coordinator-on-complete
+      :documentation "Callback () called when shutdown completes"))
   (:documentation "Coordinates graceful shutdown of multiple components."))
 
 (defmethod print-object ((coord shutdown-coordinator) stream)
   (print-unreadable-object (coord stream :type t)
     (format stream "~a components=~d"
-            (%coordinator-state coord)
-            (length (%coordinator-components coord)))))
+      (%coordinator-state coord)
+      (length (%coordinator-components coord)))))
 
 ;;; ============================================================
 ;;; Constructor
@@ -104,9 +104,9 @@ TIMEOUT: Default per-component shutdown timeout (seconds)
 ON-SHUTDOWN: Callback (reason) when shutdown begins
 ON-COMPLETE: Callback () when shutdown finishes"
   (make-instance 'shutdown-coordinator
-                 :timeout timeout
-                 :on-shutdown on-shutdown
-                 :on-complete on-complete))
+    :timeout timeout
+    :on-shutdown on-shutdown
+    :on-complete on-complete))
 
 ;;; ============================================================
 ;;; Registration
@@ -123,19 +123,19 @@ Example:
   (register coord *http-server* :priority 100 :name \"HTTP Server\")"
   (bt:with-lock-held ((%coordinator-lock coordinator))
     (when (eq (%coordinator-state coordinator) +running+)
-      (push (make-component-entry
-             :component component
-             :priority priority
-             :name (or name (component-name component)))
-            (%coordinator-components coordinator))))
+          (push (make-component-entry
+                 :component component
+                 :priority priority
+                 :name (or name (component-name component)))
+                (%coordinator-components coordinator))))
   t)
 
 (defun unregister (coordinator component)
   "Remove COMPONENT from managed shutdown."
   (bt:with-lock-held ((%coordinator-lock coordinator))
     (setf (%coordinator-components coordinator)
-          (remove component (%coordinator-components coordinator)
-                  :key #'component-entry-component)))
+      (remove component (%coordinator-components coordinator)
+        :key #'component-entry-component)))
   t)
 
 ;;; ============================================================
@@ -153,10 +153,10 @@ Returns the shutdown reason, or NIL if timeout expires."
   (bt:with-lock-held ((%coordinator-lock coordinator))
     (loop while (eq (%coordinator-state coordinator) +running+)
           do (unless (bt:condition-wait (%coordinator-cv coordinator)
-                                       (%coordinator-lock coordinator)
-                                       :timeout (or timeout 1.0))
+                                        (%coordinator-lock coordinator)
+                                        :timeout (or timeout 1.0))
                (when timeout
-                 (return-from wait-for-shutdown nil))))
+                     (return-from wait-for-shutdown nil))))
     (%coordinator-reason coordinator)))
 
 ;;; ============================================================
@@ -180,34 +180,34 @@ Returns T when shutdown completes, NIL if already shutting down."
       (setf (%coordinator-reason coordinator) reason)
       ;; Copy and sort components by priority
       (setf components (sort (copy-list (%coordinator-components coordinator))
-                             #'< :key #'component-entry-priority))
+                           #'< :key #'component-entry-priority))
       ;; Wake up any waiters
-      (bt:condition-broadcast (%coordinator-cv coordinator)))
-    
+      (bt:condition-notify (%coordinator-cv coordinator)))
+
     ;; Call on-shutdown callback
     (when (coordinator-on-shutdown coordinator)
-      (ignore-errors
-        (funcall (coordinator-on-shutdown coordinator) reason)))
-    
+          (ignore-errors
+            (funcall (coordinator-on-shutdown coordinator) reason)))
+
     ;; Shut down components in priority order
     (dolist (entry components)
       (let ((name (component-entry-name entry))
             (comp (component-entry-component entry)))
         (handler-case
             (progn
-              (format *trace-output* "~&Shutting down: ~a~%" name)
-              (component-shutdown comp :timeout actual-timeout))
+             (format *trace-output* "~&Shutting down: ~a~%" name)
+             (component-shutdown comp :timeout actual-timeout))
           (error (e)
             (format *error-output* "~&Error shutting down ~a: ~a~%" name e)))))
-    
+
     ;; Transition to stopped
     (bt:with-lock-held ((%coordinator-lock coordinator))
       (setf (%coordinator-state coordinator) +stopped+)
-      (bt:condition-broadcast (%coordinator-cv coordinator)))
-    
+      (bt:condition-notify (%coordinator-cv coordinator)))
+
     ;; Call on-complete callback
     (when (coordinator-on-complete coordinator)
-      (ignore-errors
-        (funcall (coordinator-on-complete coordinator))))
-    
+          (ignore-errors
+            (funcall (coordinator-on-complete coordinator))))
+
     t))

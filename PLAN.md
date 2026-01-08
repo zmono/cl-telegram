@@ -1100,7 +1100,7 @@ Implement send-* methods:
 
 ---
 
-## Phase 3: Ergonomics
+## Phase 3: Ergonomics ✅
 
 ### 3.1 Actor Model
 
