@@ -1,0 +1,20 @@
+# Common Lisp build artifacts
+*.fasl
+*.dfsl
+*.fsl
+*.lx64fsl
+*.lx32fsl
+*.x86fsl
+*.x86-64fsl
+*.sparcfsl
+*.ufsl
+*.pfsl
+
+# Lisp tooling caches
+/.cache/
+/.qlot/
+/.roswell/
+
+# Coverage and logs
+/coverage/
+/*.log
